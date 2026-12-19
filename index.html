@@ -47,6 +47,13 @@ body{background-size:cover;background-position:center;background-attachment:fixe
 .widget{position:absolute;z-index:3;width:170px;padding:13px;border:1px solid #ffffff28;border-radius:14px;background:#0b2340aa;backdrop-filter:blur(18px);cursor:grab}
 .brightness-layer{position:absolute;z-index:1400;inset:0;background:#000;opacity:0;pointer-events:none}
 @media(max-width:650px){.bottom-dock{max-width:94vw;gap:4px;padding:7px}.bottom-dock button{width:39px;height:40px;font-size:20px}.ast-menu{display:none}}
+
+.ast-menu{position:absolute;left:175px;top:8px;z-index:1002;align-items:center}
+.topbar{padding-right:340px}
+.bottom-dock button{position:relative}
+.bottom-dock button::after{content:"";position:absolute;bottom:-5px;left:50%;width:4px;height:4px;border-radius:50%;background:#8fc7ff;opacity:0;transform:translateX(-50%)}
+.bottom-dock button.dock-running::after{opacity:1}
+.filecard.ast-selected{outline:2px solid #70b7ff;background:#27517a55}
 </style>
 </head>
 <body><div class="desktop" id="desktop">
@@ -216,5 +223,12 @@ out.textContent+=msg+'\n';input.value='';out.scrollTop=out.scrollHeight})};
 function folderForPath(path){let parts=path.split('/').filter(Boolean),node=fs;for(let part of parts){let next=(node.children||[]).find(x=>x.name===part&&x.type==='folder');if(!next)return null;node=next}return node}
 const astInitSettings=initSettings;
 initSettings=function(w){astInitSettings(w);let host=w.querySelector('.content');let panel=document.createElement('section');panel.innerHTML='<hr style="border-color:var(--line)"><h3>Astro Tweak Tool</h3><p class="muted">Налаштуй вигляд оболонки.</p><label>Кнопки вікон <select id="buttonSide" class="field"><option value="left">Зліва · macOS</option><option value="right">Справа · Windows</option></select></label><label>Панель <select id="panelMode" class="field"><option value="dock">Плаваючий Dock</option><option value="classic">Класична панель задач</option><option value="minimal">Мінімалізм</option></select></label><label>Розмиття <input id="blurRange" type="range" min="0" max="35" value="24"></label><label>Акцентний колір <input id="accentColor" type="color" value="#66aaff"></label><button class="smallbtn" id="applyTweak">Застосувати</button><p class="status">Параметри діють у цьому браузері.</p>';host.appendChild(panel);let side=panel.querySelector('#buttonSide'),mode=panel.querySelector('#panelMode'),blur=panel.querySelector('#blurRange'),color=panel.querySelector('#accentColor');side.value=localStorage.getItem('astro-button-side')||'left';mode.value=localStorage.getItem('astro-panel-mode')||'dock';blur.value=localStorage.getItem('astro-blur')||24;color.value=localStorage.getItem('astro-accent')||'#66aaff';panel.querySelector('#applyTweak').onclick=()=>{document.body.classList.toggle('right-controls',side.value==='right');document.body.classList.toggle('classic-panel',mode.value==='classic');document.body.classList.toggle('minimal-panel',mode.value==='minimal');document.documentElement.style.setProperty('--blur',blur.value+'px');document.documentElement.style.setProperty('--blue',color.value);localStorage.setItem('astro-button-side',side.value);localStorage.setItem('astro-panel-mode',mode.value);localStorage.setItem('astro-blur',blur.value);localStorage.setItem('astro-accent',color.value);toast('Налаштування інтерфейсу застосовано')}};
+
+let astSelectedFile=null;
+const astRenderExplorer=renderExplorer;
+renderExplorer=function(w){astRenderExplorer(w);let host=w.querySelector('#explorer');if(!host)return;host.querySelectorAll('[data-open]').forEach(card=>{let node=findNode(card.dataset.open);card.onclick=e=>{if(e.target.closest('button'))return;if(node?.type==='folder'){currentFolder=node.id;renderExplorer(w);return}astSelectedFile=node;host.querySelectorAll('.filecard').forEach(x=>x.classList.remove('ast-selected'));card.classList.add('ast-selected')};card.ondblclick=e=>{if(e.target.closest('button'))return;if(node?.type==='file')openTextFile(w,node)}})};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&astSelectedFile&&!e.target.matches('input,textarea')&&!$('spotlight').classList.contains('open')){e.preventDefault();e.stopImmediatePropagation();$('quickTitle').textContent=astSelectedFile.name;$('quickBody').textContent=astSelectedFile.content||'(Порожній файл)';$('quicklook').classList.add('open')}},true);
+document.addEventListener('copy',()=>{let el=document.activeElement,t='';if(el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA')&&typeof el.selectionStart==='number')t=el.value.slice(el.selectionStart,el.selectionEnd);else t=window.getSelection()?.toString()||'';if(t){astClipboard.unshift(t);astClipboard=astClipboard.slice(0,10)}});
+
 function tick(){let d=new Date();$('clock').textContent=d.toLocaleString('uk-UA',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});if($('taskClock'))$('taskClock').textContent=d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});if($('taskDate'))$('taskDate').textContent=d.toLocaleDateString('uk-UA')}tick();setInterval(tick,15000);setInterval(()=>{let e=$('astWidgetClock');if(e)e.textContent=new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})},1000);initDesktop();
 </script></body></html>
