@@ -55,7 +55,8 @@ const seed={id:'root',name:'Мої файли',type:'folder',parent:null,childre
 {id:'downloads',name:'Завантаження',type:'folder',parent:'root',children:[]}
 ]};
 function loadFS(){try{return JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch{return structuredClone(seed)}}
-let fs=loadFS(),currentFolder='root',openedFile=null;\nlet trashItems=(()=>{try{return JSON.parse(localStorage.getItem('astro-trash-v1'))||[]}catch{return []}})();\nfunction saveTrash(){localStorage.setItem('astro-trash-v1',JSON.stringify(trashItems))}
+let fs=loadFS(),currentFolder='root',openedFile=null;
+let trashItems=(()=>{try{return JSON.parse(localStorage.getItem('astro-trash-v1'))||[]}catch{return []}})();\nfunction saveTrash(){localStorage.setItem('astro-trash-v1',JSON.stringify(trashItems))}
 function saveFS(){localStorage.setItem(KEY,JSON.stringify(fs))}
 function findNode(id,node=fs){if(node.id===id)return node;for(const c of node.children||[]){let f=findNode(id,c);if(f)return f}return null}
 function parentOf(id,node=fs){for(const c of node.children||[]){if(c.id===id)return node;let p=parentOf(id,c);if(p)return p}return null}
