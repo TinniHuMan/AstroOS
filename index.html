@@ -54,6 +54,10 @@ body{background-size:cover;background-position:center;background-attachment:fixe
 .bottom-dock button::after{content:"";position:absolute;bottom:-5px;left:50%;width:4px;height:4px;border-radius:50%;background:#8fc7ff;opacity:0;transform:translateX(-50%)}
 .bottom-dock button.dock-running::after{opacity:1}
 .filecard.ast-selected{outline:2px solid #70b7ff;background:#27517a55}
+
+.window,.topbar,.bottom-dock,.ast-pop{backdrop-filter:blur(var(--blur,24px))}
+body.right-controls .window .traffic{order:2}
+body.right-controls .window .win-title{order:1;text-align:left;margin-right:0}
 </style>
 </head>
 <body><div class="desktop" id="desktop">
@@ -196,7 +200,7 @@ $('spotInput').oninput=e=>astSpotSearch(e.target.value);
 $('spotInput').onkeydown=e=>{if(e.key==='Escape')astSpotClose();if(e.key==='Enter')$('spotResults').querySelector('.spot-result')?.click()};
 document.addEventListener('keydown',e=>{if((e.altKey&&e.code==='Space')||(e.ctrlKey&&e.key.toLowerCase()==='k')){e.preventDefault();astSpot()}if(e.key==='Escape'){astSpotClose();$('mission').classList.remove('open');$('quicklook').classList.remove('open')}if(e.code==='Space'&&!e.target.matches('input,textarea')&&!$('spotlight').classList.contains('open')){let w=document.querySelector('.window[data-app="files"]');if(w){let f=w.querySelector('.editor');$('quickTitle').textContent='Швидкий перегляд';$('quickBody').textContent=f?f.value:'Відкрий текстовий файл у Провіднику, щоб переглянути його.';$('quicklook').classList.add('open')}}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='v'&&!e.target.matches('input,textarea')){e.preventDefault();astClipboardShow()}});
 $('quickClose').onclick=()=>$('quicklook').classList.remove('open');
-document.addEventListener('copy',()=>{let t=window.getSelection()?.toString();if(t){astClipboard.unshift(t);astClipboard=astClipboard.slice(0,10)}});
+document.addEventListener('copy',()=>{let t=window.getSelection()?.toString();if(t&&astClipboard[0]!==t){astClipboard.unshift(t);astClipboard=astClipboard.slice(0,10)}});
 function astClipboardShow(){let p=document.getElementById('astClipboardPanel');if(p){p.remove();return}p=document.createElement('div');p.id='astClipboardPanel';p.className='ast-pop';p.style.cssText='right:18px;bottom:85px;width:320px;z-index:2200';p.innerHTML='<b>Історія буфера · 10</b><div id="astClipList"></div>';$('desktop').appendChild(p);$('astClipList').innerHTML=astClipboard.length?astClipboard.map((v,i)=>'<div class="spot-result" data-clip="'+i+'">'+esc(v.slice(0,120))+'</div>').join(''):'<p>Поки порожньо</p>';p.querySelectorAll('[data-clip]').forEach(b=>b.onclick=()=>{navigator.clipboard?.writeText(astClipboard[+b.dataset.clip]).catch(()=>{});p.remove()})}
 
 
@@ -229,6 +233,9 @@ const astRenderExplorer=renderExplorer;
 renderExplorer=function(w){astRenderExplorer(w);let host=w.querySelector('#explorer');if(!host)return;host.querySelectorAll('[data-open]').forEach(card=>{let node=findNode(card.dataset.open);card.onclick=e=>{if(e.target.closest('button'))return;if(node?.type==='folder'){currentFolder=node.id;renderExplorer(w);return}astSelectedFile=node;host.querySelectorAll('.filecard').forEach(x=>x.classList.remove('ast-selected'));card.classList.add('ast-selected')};card.ondblclick=e=>{if(e.target.closest('button'))return;if(node?.type==='file')openTextFile(w,node)}})};
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&astSelectedFile&&!e.target.matches('input,textarea')&&!$('spotlight').classList.contains('open')){e.preventDefault();e.stopImmediatePropagation();$('quickTitle').textContent=astSelectedFile.name;$('quickBody').textContent=astSelectedFile.content||'(Порожній файл)';$('quicklook').classList.add('open')}},true);
 document.addEventListener('copy',()=>{let el=document.activeElement,t='';if(el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA')&&typeof el.selectionStart==='number')t=el.value.slice(el.selectionStart,el.selectionEnd);else t=window.getSelection()?.toString()||'';if(t){astClipboard.unshift(t);astClipboard=astClipboard.slice(0,10)}});
+
+
+document.getElementById('widgetToggle').addEventListener('click',()=>{if(!document.querySelector('.widget'))return;astWidget('СИСТЕМА','<div>CPU: <b id="astCpu">8%</b></div><div>RAM: <b id="astRam">1.2 GB</b></div><small>Оціночні демо-значення</small>',20,innerHeight-365)});
 
 function tick(){let d=new Date();$('clock').textContent=d.toLocaleString('uk-UA',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});if($('taskClock'))$('taskClock').textContent=d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});if($('taskDate'))$('taskDate').textContent=d.toLocaleDateString('uk-UA')}tick();setInterval(tick,15000);setInterval(()=>{let e=$('astWidgetClock');if(e)e.textContent=new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})},1000);initDesktop();
 </script></body></html>
