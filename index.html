@@ -28,6 +28,25 @@ body{background-size:cover;background-position:center;background-attachment:fixe
 @media(max-width:600px){.desktop-icons{left:8px;top:48px;grid-template-columns:70px}.desktop-icon{width:66px}.taskbar{height:46px;padding:4px}.task-app{max-width:75px}.tray{gap:5px;padding:0 3px}}
 
 @media(max-width:600px){.dock{left:5px}.dock button{width:40px;height:40px}.welcome{margin:13vh 20px 0 40px}.window{left:48px;top:55px;width:calc(100vw - 58px);height:calc(100vh - 90px);min-width:0}.window.max{left:45px!important;width:calc(100vw - 52px)!important}.topbar{gap:9px;padding:0 9px;font-size:11px}.note-layout{grid-template-columns:110px 1fr}}
+
+.dock-edge,.dock,.taskbar{display:none!important}
+.topbar{height:46px;transform:translateY(0);padding:0 18px;background:#071426d9}
+.bottom-dock{position:absolute;z-index:1500;bottom:13px;left:50%;transform:translateX(-50%);display:flex;align-items:flex-end;gap:8px;padding:9px 12px;border:1px solid #b6d6fa38;border-radius:20px;background:#07182bd9;backdrop-filter:blur(30px);box-shadow:0 15px 55px #0009}
+.bottom-dock button{width:48px;height:48px;border:0;border-radius:14px;background:#ffffff0c;font-size:24px;transition:transform .13s;transform-origin:bottom}
+.bottom-dock button:hover{transform:translateY(-9px) scale(1.2);background:#ffffff22}
+.bottom-dock .sep{height:38px;width:1px;background:#ffffff38}
+.ast-menu{display:flex;gap:10px}.ast-menu button,.top-action{border:0;background:transparent;color:#c6d9ee;padding:6px;border-radius:7px}
+.ast-pop{position:absolute;z-index:1800;background:#0a1b31f5;border:1px solid #a9c9ed38;border-radius:14px;padding:14px;backdrop-filter:blur(25px);box-shadow:var(--shadow)}
+.control-panel{right:16px;top:54px;width:290px;display:none}.control-panel.open{display:block}
+.spaces-bar{position:absolute;z-index:800;top:54px;left:50%;transform:translateX(-50%);display:flex;gap:7px;padding:6px;border-radius:12px;background:#08182bc9}
+.spaces-bar button{border:0;background:transparent;color:#c8d9ed;border-radius:8px;padding:6px 11px}.spaces-bar button.active{background:#28609a88}
+.mission{position:absolute;z-index:1700;inset:48px 0 75px;background:#06101fee;display:none;padding:60px 5vw;overflow:auto}.mission.open{display:block}.mission-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}.mission-card{padding:15px;border:1px solid #8db9e944;border-radius:12px;background:#10233b;cursor:pointer}
+.spotlight{position:absolute;z-index:2100;top:18%;left:50%;transform:translateX(-50%);width:min(620px,92vw);display:none;border:1px solid #a9c9ed55;border-radius:17px;background:#08182bf5;box-shadow:0 25px 90px #000b;overflow:hidden}.spotlight.open{display:block}.spot-input{width:100%;border:0;outline:0;background:transparent;color:#fff;padding:19px;font-size:19px}.spot-results{border-top:1px solid var(--line);max-height:300px;overflow:auto}.spot-result{padding:10px 18px;cursor:pointer}.spot-result:hover{background:#ffffff14}
+.snap-menu{position:absolute;z-index:1900;display:none;grid-template-columns:repeat(2,75px);gap:5px;padding:8px;border-radius:12px;background:#091a30f7}.snap-menu.open{display:grid}.snap-menu button{height:45px;background:#1c3d60;border:1px solid #8eb9e955;border-radius:6px}
+.quicklook{position:absolute;z-index:1600;left:50%;top:50%;transform:translate(-50%,-50%);width:min(650px,85vw);max-height:70vh;overflow:auto;display:none;padding:22px;border:1px solid #a9c9ed55;border-radius:16px;background:#091a30f5}.quicklook.open{display:block}
+.widget{position:absolute;z-index:3;width:170px;padding:13px;border:1px solid #ffffff28;border-radius:14px;background:#0b2340aa;backdrop-filter:blur(18px);cursor:grab}
+.brightness-layer{position:absolute;z-index:1400;inset:0;background:#000;opacity:0;pointer-events:none}
+@media(max-width:650px){.bottom-dock{max-width:94vw;gap:4px;padding:7px}.bottom-dock button{width:39px;height:40px;font-size:20px}.ast-menu{display:none}}
 </style>
 </head>
 <body><div class="desktop" id="desktop">
@@ -46,6 +65,19 @@ body{background-size:cover;background-position:center;background-attachment:fixe
 <div class="start-menu" id="startMenu"><div class="start-head">✦ Astro OS</div><input class="start-search" id="startSearch" placeholder="Пошук програм..."><div class="start-grid" id="startGrid">
 <button data-start="files">🖥️ Провідник</button><button data-start="notes">📝 Нотатки</button><button data-start="terminal">⌘ Термінал</button><button data-start="store">🛍️ AstraStore</button><button data-start="settings">⚙️ Налаштування</button><button data-start="trash">🗑️ Кошик</button></div></div>
 <div class="taskbar"><button class="start-button" id="startButton" title="Пуск">✦</button><button class="task-app" data-task="files">📁 Провідник</button><button class="task-app" data-task="store">🛍️ Store</button><button class="task-app" data-task="settings">⚙️</button><span class="task-spacer"></span><div class="tray"><span>⌃</span><span>◉</span><div class="tray-clock"><div id="taskClock"></div><div id="taskDate"></div></div></div></div>
+
+<div class="ast-menu"><button>Файл</button><button>Правка</button><button>Вигляд</button></div>
+<div style="position:absolute;right:12px;top:7px;z-index:1002;display:flex;gap:7px;align-items:center">
+<button class="top-action" id="tileToggle">▦</button><button class="top-action" id="missionToggle">▣</button><button class="top-action" id="controlToggle">☷</button><span>◉ Wi-Fi</span><span>◖</span><span>▰ 100%</span>
+</div>
+<nav class="bottom-dock" id="bottomDock"><button data-dock="files">📁</button><button data-dock="terminal">⌘</button><button data-dock="notes">📝</button><button data-dock="store">🛍️</button><button data-dock="settings">⚙️</button><span class="sep"></span><button data-dock="trash">🗑️</button></nav>
+<div class="spaces-bar" id="spacesBar"><button class="active" data-space="Робота">Робота</button><button data-space="Ігри">Ігри</button><button data-space="Код">Код</button></div>
+<div class="mission" id="mission"><h2>Mission Control</h2><div class="mission-grid" id="missionGrid"></div></div>
+<div class="spotlight" id="spotlight"><input class="spot-input" id="spotInput" placeholder="Пошук, команди або обчислення…"><div class="spot-results" id="spotResults"></div></div>
+<div class="control-panel ast-pop" id="controlPanel"><h3>Центр керування</h3><p>Яскравість <input id="brightnessRange" type="range" min="35" max="100" value="100"></p><p>Гучність <input type="range" min="0" max="100" value="70"></p><button id="themeToggle">☾ Тема</button><button id="ccTile">▦ Тайлінг</button><button id="dndToggle">Не турбувати: ні</button><button id="widgetToggle">Віджети</button></div>
+<div class="snap-menu" id="snapMenu"><button data-snap="left">50/50 ←</button><button data-snap="right">50/50 →</button><button data-snap="third">3 колонки</button><button data-snap="top-left">↖</button><button data-snap="top-right">↗</button><button data-snap="bottom-left">↙</button><button data-snap="bottom-right">↘</button><button data-snap="full">На весь екран</button></div>
+<div class="quicklook" id="quicklook"><button id="quickClose">Закрити</button><h3 id="quickTitle"></h3><pre id="quickBody"></pre></div><div class="brightness-layer" id="brightnessLayer"></div>
+
 </div>
 <script>
 const $=id=>document.getElementById(id), KEY='astro-fs-v1', NOTEKEY='astro-notes-v2', INSTALLKEY='astro-installed-v1';
