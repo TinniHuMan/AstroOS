@@ -1,0 +1,13 @@
+# Astro OS live environment — initial native desktop
+base
+linux
+linux-firmware
+sudo
+networkmanager
+git
+python
+pyside6
+xorg-server
+xorg-xinit
+xorg-xrandr
+ttf-dejavu
